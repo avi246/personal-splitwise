@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Splitwise</title>
+</head>
+<body>
+
+    <h1>Groups</h1>
+
+    <ul>
+        {% for group in groups %}
+            <li>
+                <a href = "{{url_for('groups.group_details', group_id=group['id'])}}">
+                    {{ group["name"] }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    <hr>
+
+    <h2>Create Group</h2>
+
+    <form action="/groups" method="POST">
+        <label for="group_name">Group Name:</label>
+        <input
+            type="text"
+            id="group_name"
+            name="group_name"
+            required
+        >
+
+        <button type="submit">
+            Create Group
+        </button>
+    </form>
+
+</body>
+</html>

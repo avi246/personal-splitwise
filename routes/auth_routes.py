@@ -19,7 +19,8 @@ def signup():
         password = request.form["password"]
 
         try:
-            user_service.register_user(name, email, password)
+            user = user_service.register_user(name, email, password)
+            login_user(user)
             return redirect(url_for("groups.home"))
         except UserAlreadyExistsError as e:
             error = str(e)

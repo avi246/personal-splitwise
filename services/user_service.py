@@ -8,10 +8,10 @@ class UserService:
 
     def register_user(self, name, email, password):
         email = email.strip().lower()
-        existing_user = self.user_repository.get_user_by_email(email)
+        # existing_user = self.user_repository.get_user_by_email(email)
 
-        if existing_user is not None:
-            raise UserAlreadyExistsError("A user with this email already exists")  # User already exists
+        # if existing_user is not None:
+        #     raise UserAlreadyExistsError("A user with this email already exists")  # User already exists
 
         password_hash = generate_password_hash(password)
         return self.user_repository.create_user(name, email, password_hash)
@@ -33,3 +33,6 @@ class UserService:
 
         # Credentials are valid, so return the authenticated User object.
         return user
+
+    def get_user_by_email(self, email):
+        return self.user_repository.get_user_by_email(email)

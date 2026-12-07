@@ -1,6 +1,7 @@
 from database.db import get_connection
+from exceptions.user_exceptions import UserAlreadyExistsError
 from models.user import User
-
+import sqlite3
 
 class UserRepository:
 
@@ -8,16 +9,22 @@ class UserRepository:
         conn = get_connection()
         cursor = conn.cursor()
 
-        cursor.execute("""
-            INSERT INTO Users (name, email, password_hash)
-            VALUES (?, ?, ?)
-            """, (name, email, password_hash))
+        try:
+            cursor.execute("""
+                INSERT INTO Users (name, email, password_hash)
+                VALUES (?, ?, ?)
+                """, (name, email, password_hash))
 
-        conn.commit()
-        user_id = cursor.lastrowid
-        conn.close()
+            conn.commit()
+            user_id = cursor.lastrowid
+            return User(id=user_id, name=name, email=email, password_hash=password_hash)
+        except sqlite3.IntegrityError as error:
+            if "Users.email" in str(error):
+                raise UserAlreadyExistsError("A user with this email already exists")
+            raise
+        finally:
+            conn.close()
 
-        return user_id
 
     def get_user_by_email(self, email):
         conn = get_connection()

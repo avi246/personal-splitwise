@@ -39,7 +39,7 @@ user_service = UserService(user_repository)
 
 
 # Inject services into routes
-register_group_routes(group_service)
+register_group_routes(group_service, user_service)
 register_auth_routes(user_service)
 
 

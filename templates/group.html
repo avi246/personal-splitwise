@@ -13,12 +13,31 @@
 
     <h2>Members</h2>
 
-    <p>No members yet.</p>
+    <ul id = "members-list">
+        {%for member in members %}
+            <li>
+                {{ member["name"]}} ({{ member["email"] }})
+            </li>
+        {% endfor %}
+    </ul>
+
+    <button id = "add-member-button">
+        Add member
+    </button>
+
+    {% include "components/add_member.html" %}
+   
 
     <hr>
 
     <h2>Expenses</h2>
 
+    <button id = "add-expense-button">
+        Add expense
+    </button>
+    
+    {% include "components/add_expense.html" %}
+    
     <p>No expenses yet.</p>
 
     <hr>
@@ -27,6 +46,16 @@
 
     <p>No balances yet.</p>
 
+    <script>
+
+        const members = {{ members_for_js | tojson }};
+
+    </script>
+
+<script src="{{ url_for('static', filename='js/add_member.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/add_expense.js') }}"></script>
 </body>
 
 </html>
+

@@ -22,12 +22,12 @@ class ExpenseRepository:
             cursor.execute(
                 """
                 INSERT INTO Expenses
-                    (title, amount, created_by, group_id, split_type)
+                    (title, amount_cents, created_by, group_id, split_type)
                 VALUES (?, ?, ?, ?, ?)
                 """,
                 (
                     title,
-                    amount_cents / 100,
+                    amount_cents,
                     created_by,
                     group_id,
                     split_type
@@ -39,12 +39,12 @@ class ExpenseRepository:
             cursor.executemany(
                 """
                 INSERT INTO ExpensePayers
-                    (expense_id, user_id, amount)
+                    (expense_id, user_id, amount_cents)
                 VALUES (?, ?, ?)
                 """,
                 [
                     (expense_id, payer["user_id"],
-                     payer["amount_cents"] / 100)
+                     payer["amount_cents"])
                     for payer in payers
                 ]
             )

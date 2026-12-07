@@ -5,6 +5,7 @@ from exceptions.expense_exceptions import (
     GroupNotFoundError,
     GroupMembershipError,
 )
+from services.obligation_matching import match_debts
 
 
 class ExpenseService:
@@ -279,9 +280,10 @@ class ExpenseService:
             net_balances[user_id] -= owed
 
             if split_type == "equal" or split_type == "exact":
-                stored_value = owed / 100
+                stored_value = owed
             elif split_type == "percentage":
-                stored_value = float(participant["value"])
+                # 33.33% is stored as 3333 (hundredths of a percent)
+                stored_value = int(participant["value"] * 100)
             else:
                 stored_value = participant["value"]
 
@@ -297,45 +299,14 @@ class ExpenseService:
                 + payer["amount_cents"]
             )
 
-        creditors = [
-            [user_id, balance]
-            for user_id, balance in net_balances.items()
-            if balance > 0
-        ]
-        debtors = [
-            [user_id, -balance]
-            for user_id, balance in net_balances.items()
-            if balance < 0
-        ]
-
-        obligations = []
-        i = j = 0
-
-        while i < len(debtors) and j < len(creditors):
-            debtor_id, debt = debtors[i]
-            creditor_id, credit = creditors[j]
-            amount = min(debt, credit)
-
-            obligations.append({
-                "debtor_id": debtor_id,
-                "creditor_id": creditor_id,
-                "amount_cents": amount
-            })
-
-            debtors[i][1] -= amount
-            creditors[j][1] -= amount
-
-            if debtors[i][1] == 0:
-                i += 1
-            if creditors[j][1] == 0:
-                j += 1
+        obligations = match_debts(net_balances)
 
         return self.expense_repository.create_expense(
             group_id=group_id,
             created_by=created_by,
             title=title,
             amount_cents=amount_cents,
-            split_type=split_type.upper(),
+            split_type=split_type,
             payers=payers,
             split_details=split_details,
             obligations=obligations

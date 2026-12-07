@@ -40,12 +40,12 @@ cursor.execute("""
     CREATE TABLE IF NOT EXISTS Expenses (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,
-        amount REAL NOT NULL,
+        amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
         created_by INTEGER NOT NULL,
         group_id INTEGER,
 
         split_type TEXT NOT NULL CHECK (
-            split_type IN ('EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES')
+            split_type IN ('equal', 'exact', 'percentage', 'shares')
         ),
 
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -59,7 +59,7 @@ cursor.execute("""
     CREATE TABLE IF NOT EXISTS ExpensePayers (
         expense_id INTEGER NOT NULL,
         user_id INTEGER NOT NULL,
-        amount REAL NOT NULL,
+        amount_cents INTEGER NOT NULL CHECK (amount_cents > 0),
 
         PRIMARY KEY (expense_id, user_id),
 
@@ -72,7 +72,11 @@ cursor.execute("""
     CREATE TABLE IF NOT EXISTS ExpenseSplitDetails (
         expense_id INTEGER NOT NULL,
         user_id INTEGER NOT NULL,
-        split_value REAL NOT NULL,
+        -- Meaning depends on Expenses.split_type:
+        --   equal, exact : cents this person owes
+        --   percentage   : hundredths of a percent (33.33% is stored as 3333)
+        --   shares       : number of shares
+        split_value INTEGER NOT NULL CHECK (split_value > 0),
         
         PRIMARY KEY (expense_id, user_id),
         
@@ -87,7 +91,8 @@ cursor.execute("""
         expense_id INTEGER NOT NULL,
         debtor_id INTEGER NOT NULL,
         creditor_id INTEGER NOT NULL,
-        amount_at_settlement REAL,
+        -- NULL = not settled yet. Otherwise the amount, in cents, that was paid.
+        amount_at_settlement INTEGER,
 
         CHECK (debtor_id != creditor_id),
 
